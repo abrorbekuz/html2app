@@ -1,0 +1,379 @@
+<!doctype html><meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+/>
+<title>APK Packager</title><link rel="stylesheet" href="/style.css" />
+<main>
+    <h1>HTML to APK</h1>
+    <div class="tabs">
+        <button id="t1" class="on">App</button><button id="t2">Icon</button>
+    </div>
+
+    <div class="tab on" id="tab1">
+        <label>Website folder (with index.html)</label
+        ><input type="file" id="folder" webkitdirectory />
+        <label>Or a single HTML file</label
+        ><input type="file" id="single" accept=".html,.htm" />
+        <div class="note" id="savedSt"></div>
+        <label>App name</label><input id="name" value="My App" />
+        <label>App ID</label><input id="appId" value="com.example.myapp" />
+        <div class="note">
+            Typing a known App ID loads its saved name, plugins, config, icon
+            and web files.
+        </div>
+        <div class="card" style="margin-top: 1rem">
+            <div class="lb">Base project (global cache, remembered)</div>
+            <input type="text" id="base" placeholder="folder path" />
+            <div id="baseSt" style="font-size: 12px; margin: 0.3rem 0"></div>
+        </div>
+        <details class="card">
+            <summary>Plugins and app settings</summary>
+            <div class="lb">Plugins (npm package, one per line)</div>
+            <textarea
+                id="plugins"
+                rows="3"
+                placeholder="@capacitor/camera"
+            ></textarea>
+            <div class="lb">Plugins (tap to add or remove for this app)</div>
+            <div class="seg" id="chips"></div>
+            <div class="group">
+                <div class="lb">Splash screen</div>
+                <label class="ck"
+                    ><input
+                        type="checkbox"
+                        data-c="splash.on"
+                        data-pl="@capacitor/splash-screen"
+                    />
+                    Enabled (adds @capacitor/splash-screen)</label
+                >
+                <label>Timeout (ms)</label
+                ><input
+                    type="number"
+                    data-c="splash.duration"
+                    value="500"
+                    min="0"
+                    max="60000"
+                />
+                <label class="ck"
+                    ><input type="checkbox" data-c="splash.autoHide" checked />
+                    Auto hide</label
+                >
+                <label>Background color (#rrggbb, empty = default)</label
+                ><input type="text" data-c="splash.bg" maxlength="7" />
+                <label class="ck"
+                    ><input type="checkbox" data-c="splash.spinner" /> Show
+                    spinner</label
+                >
+            </div>
+
+            <div class="group">
+                <div class="lb">Status bar</div>
+                <label class="ck"
+                    ><input
+                        type="checkbox"
+                        data-c="status.on"
+                        data-pl="@capacitor/status-bar"
+                    />
+                    Enabled (adds @capacitor/status-bar)</label
+                >
+                <label>Style</label
+                ><select data-c="status.style">
+                    <option>DEFAULT</option>
+                    <option>DARK</option>
+                    <option>LIGHT</option>
+                </select>
+                <label>Background color (#rrggbb, empty = default)</label
+                ><input type="text" data-c="status.bg" maxlength="7" />
+                <label class="ck"
+                    ><input type="checkbox" data-c="status.overlay" /> Overlay
+                    web view</label
+                >
+            </div>
+
+            <div class="group">
+                <div class="lb">Keyboard</div>
+                <label class="ck"
+                    ><input
+                        type="checkbox"
+                        data-c="kb.on"
+                        data-pl="@capacitor/keyboard"
+                    />
+                    Enabled (adds @capacitor/keyboard)</label
+                >
+                <label>Resize mode</label
+                ><select data-c="kb.resize">
+                    <option>native</option>
+                    <option>body</option>
+                    <option>ionic</option>
+                    <option>none</option>
+                </select>
+            </div>
+
+            <div class="group">
+                <div class="lb">Web view and app</div>
+                <label>Android scheme</label
+                ><select data-c="web.scheme">
+                    <option>https</option>
+                    <option>http</option>
+                </select>
+                <label class="ck"
+                    ><input type="checkbox" data-c="web.cleartext" /> Allow
+                    cleartext (http) traffic</label
+                >
+                <label class="ck"
+                    ><input type="checkbox" data-c="web.mixed" /> Allow mixed
+                    content</label
+                >
+                <label class="ck"
+                    ><input type="checkbox" data-c="web.debug" /> Web view
+                    debugging (chrome://inspect)</label
+                >
+                <label>Logging</label
+                ><select data-c="web.log">
+                    <option value="">default</option>
+                    <option>none</option>
+                    <option>debug</option>
+                    <option>production</option>
+                </select>
+                <label
+                    >Web view background color (#rrggbb, empty = default)</label
+                ><input type="text" data-c="web.bg" maxlength="7" />
+                <label>Append to user agent</label
+                ><input type="text" data-c="web.ua" />
+                <label>Screen orientation</label
+                ><select data-c="app.orient">
+                    <option value="">default</option>
+                    <option>portrait</option>
+                    <option>landscape</option>
+                    <option>sensorPortrait</option>
+                    <option>sensorLandscape</option>
+                    <option>fullSensor</option>
+                </select>
+                <label class="ck"
+                    ><input type="checkbox" data-c="net.http" /> Native HTTP
+                    (CapacitorHttp, patches fetch, avoids CORS)</label
+                >
+                <label class="ck"
+                    ><input type="checkbox" data-c="net.cookies" /> Native
+                    cookies (CapacitorCookies)</label
+                >
+            </div>
+        </details>
+    </div>
+
+    <div class="tab" id="tab2">
+        <div class="card">
+            <div class="note" id="iconSt"></div>
+            <button type="button" class="rs" id="rdef" style="margin: 0">
+                Use Capacitor default icon
+            </button>
+            <label>Foreground image (PNG/SVG/JPG, transparent is best)</label
+            ><input type="file" id="fg" accept="image/*" />
+            <div class="lb">
+                Foreground size: <span id="sv">100</span>%
+                <button type="button" class="rs" data-r="scale" data-v="100">
+                    Reset
+                </button>
+            </div>
+            <input type="range" id="scale" min="30" max="200" value="100" />
+            <div class="row">
+                <div>
+                    <div class="lb">
+                        Shift X: <span id="xv">0</span>
+                        <button type="button" class="rs" data-r="ox" data-v="0">
+                            Reset
+                        </button>
+                    </div>
+                    <input type="range" id="ox" min="-40" max="40" value="0" />
+                </div>
+                <div>
+                    <div class="lb">
+                        Shift Y: <span id="yv">0</span>
+                        <button type="button" class="rs" data-r="oy" data-v="0">
+                            Reset
+                        </button>
+                    </div>
+                    <input type="range" id="oy" min="-40" max="40" value="0" />
+                </div>
+            </div>
+            <label
+                ><input type="checkbox" id="mono" /> Also make themed
+                (monochrome) icon, Android 13+</label
+            >
+        </div>
+
+        <div class="card">
+            <label>Background</label>
+            <div class="seg">
+                <label
+                    ><input type="radio" name="bm" value="color" checked />
+                    Color</label
+                >
+                <label
+                    ><input type="radio" name="bm" value="image" /> Image</label
+                >
+            </div>
+            <div id="bmColor">
+                <div class="row">
+                    <div>
+                        <label>Color</label
+                        ><button
+                            type="button"
+                            class="sw"
+                            id="c1"
+                            value="#176b45"
+                        ></button>
+                    </div>
+                    <div>
+                        <label>Second color</label
+                        ><button
+                            type="button"
+                            class="sw"
+                            id="c2"
+                            value="#0b3a25"
+                        ></button>
+                    </div>
+                </div>
+                <label><input type="checkbox" id="grad" /> Use gradient</label>
+            </div>
+            <div id="bmImage" hidden>
+                <input type="file" id="bg" accept="image/*" />
+            </div>
+        </div>
+
+        <label class="ck"
+            ><input type="checkbox" id="guide" checked /> Show safe zone
+            guide</label
+        >
+        <div hidden>
+            <input type="radio" name="sh" value="circle" /><input
+                type="radio"
+                name="sh"
+                value="squircle"
+                checked
+            /><input type="radio" name="sh" value="rounded" /><input
+                type="radio"
+                name="sh"
+                value="square"
+            />
+        </div>
+        <p style="font-size: 12px">
+            Android crops the icon to the launcher's shape. Keep the important
+            part inside the dashed circle. Without a foreground image the
+            Capacitor default icon is used.
+        </p>
+    </div>
+
+    <div id="cpop" hidden>
+        <div class="cbox">
+            <div class="ctop">
+                <div class="sv">
+                    <canvas id="svc" width="200" height="200"></canvas
+                    ><i id="svk"></i>
+                </div>
+                <div class="hu">
+                    <canvas id="huc" width="20" height="200"></canvas
+                    ><i id="huk"></i>
+                </div>
+                <div class="pr">
+                    <div id="prev"></div>
+                    <button type="button" id="cok">OK</button>
+                </div>
+            </div>
+            <div class="cbot">
+                <label>#<input type="text" id="chex" maxlength="6" /></label>
+                <label
+                    >R<input type="number" id="cr" min="0" max="255"
+                /></label>
+                <label
+                    >G<input type="number" id="cg" min="0" max="255"
+                /></label>
+                <label
+                    >B<input type="number" id="cb" min="0" max="255"
+                /></label>
+            </div>
+        </div>
+    </div>
+    <label class="ck"
+        ><input type="checkbox" id="release" /> Also build a signed AAB for Play
+        Store</label
+    >
+    <details class="card" id="play" style="margin: 1rem 0 0">
+        <summary>Google Play settings</summary>
+        <label for="pkey">Service account key (path to the .json file)</label
+        ><input
+            type="text"
+            id="pkey"
+            placeholder="~/keys/play-service-account.json"
+        />
+        <div class="note">
+            Keep it outside your web folder. It is read on this computer and
+            never put in the app.
+        </div>
+        <label for="track">Track</label
+        ><select id="track" style="width: 100%; padding: 0.5rem; font: inherit">
+            <option value="internal">Internal testing</option>
+            <option value="alpha">Closed testing</option>
+            <option value="beta">Open testing</option>
+            <option value="production">Production</option>
+        </select>
+        <label class="ck"
+            ><input type="checkbox" id="draft" checked /> Save as draft
+            (required until the app’s first release)</label
+        >
+        <p class="note">
+            After an AAB build, press “Push to Play Store” next to Download AAB.
+        </p>
+    </details>
+    <button id="go">Build APK</button>
+    <p id="status"></p>
+    <pre id="log"></pre>
+
+    <script src="/extra.js"></script>
+</main>
+<aside id="side">
+    <div class="stage">
+        <div id="studio">
+            <canvas id="big" width="192" height="192"></canvas
+            ><strong id="bigName"></strong>
+        </div>
+        <div id="phone">
+            <div id="cam"></div>
+            <div id="bar">
+                <span>10:30</span
+                ><svg viewBox="0 0 56 13">
+                    <path
+                        d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3zM22 4q7-7 14 0l-7 9z"
+                    />
+                    <rect x="39" y="1" width="14" height="11" rx="3" />
+                    <rect x="54" y="4" width="2" height="5" />
+                </svg>
+            </div>
+            <div id="view">
+                <div id="home"></div>
+                <div id="splash">
+                    <canvas id="splashIcon" width="192" height="192"></canvas>
+                    <div id="spin"></div>
+                </div>
+                <iframe
+                    id="web"
+                    sandbox="allow-scripts allow-forms allow-modals"
+                    title="App preview"
+                ></iframe>
+            </div>
+            <div id="nav">
+                <button
+                    type="button"
+                    id="back"
+                    title="Back"
+                    aria-label="Back"
+                ></button>
+            </div>
+        </div>
+    </div>
+    <p class="note">
+        Tap an icon in the phone to run your app. Back goes to the previous
+        page, then home.
+    </p>
+</aside>
+<script src="/app.js"></script>
